@@ -44,6 +44,14 @@ public class PandaReply implements ModInitializer {
 			dispatcher.register(Commands.literal("reply")
 					.then(Commands.argument("message", StringArgumentType.greedyString())
 							.executes(this::executeReply)));
+
+			dispatcher.register(Commands.literal("l")
+					.then(Commands.argument("message", StringArgumentType.greedyString())
+							.executes(this::executeLast)));
+
+			dispatcher.register(Commands.literal("last")
+					.then(Commands.argument("message", StringArgumentType.greedyString())
+							.executes(this::executeLast)));
 		});
 
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -55,34 +63,28 @@ public class PandaReply implements ModInitializer {
 	}
 
 	private int executeReply(CommandContext<CommandSourceStack> context) {
+		return sendTo(context, lastReceivedFrom, config.noReceivedMessage);
+	}
+
+	private int executeLast(CommandContext<CommandSourceStack> context) {
+		return sendTo(context, lastSentTo, config.noSentMessage);
+	}
+
+	private int sendTo(CommandContext<CommandSourceStack> context, Map<UUID, String> targets, String missingMessage) {
 		if (!(context.getSource().getEntity() instanceof ServerPlayer player)) {
 			return 0;
 		}
 
-		String message = StringArgumentType.getString(context, "message");
-		UUID playerUUID = player.getUUID();
-
-		String targetPlayer;
-
-		if (config.replyToLastReceived) {
-			targetPlayer = lastReceivedFrom.get(playerUUID);
-			if (targetPlayer == null) {
-				player.sendSystemMessage(TextFormattingHelper.formatTextWithCustomCodes(config.noReceivedMessage));
-				return 0;
-			}
-		} else {
-			targetPlayer = lastSentTo.get(playerUUID);
-			if (targetPlayer == null) {
-				player.sendSystemMessage(TextFormattingHelper.formatTextWithCustomCodes(config.noSentMessage));
-				return 0;
-			}
+		String targetPlayer = targets.get(player.getUUID());
+		if (targetPlayer == null) {
+			player.sendSystemMessage(TextFormattingHelper.formatTextWithCustomCodes(missingMessage));
+			return 0;
 		}
 
+		String message = StringArgumentType.getString(context, "message");
 		context.getSource().getServer().getCommands().performPrefixedCommand(
 				context.getSource(), "msg " + targetPlayer + " " + message
 		);
-
-		lastSentTo.put(playerUUID, targetPlayer);
 
 		return 1;
 	}
@@ -121,7 +123,6 @@ public class PandaReply implements ModInitializer {
 	}
 
 	public static class Config {
-		public boolean replyToLastReceived = false;
 		public String noSentMessage = "<red><bold>You haven't messaged anyone yet!";
 		public String noReceivedMessage = "<red><bold>No one has messaged you yet!";
 	}

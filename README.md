@@ -4,8 +4,10 @@
 
 ## Description
 
-A simple drop-in Fabric mod that adds /r and /reply that works with NoChatReports.
-By default, it will reply to the last person you SENT a message to (so you don't accidentally send a private message to a person who messages you as you are typing your message)
+A simple drop-in Fabric mod that adds /r, /reply, /l and /last that work with NoChatReports.
+
+- `/r` and `/reply` message the last person who messaged YOU.
+- `/l` and `/last` message the last person YOU messaged (so you don't accidentally send a private message to someone who messaged you while you were typing).
 
 ## Configuring
 
@@ -13,7 +15,6 @@ config/PandaReply.json generated at runtime
 
 ```
 {
-  "replyToLastReceived": false,  //Whether to reply to who you last sent to (false) or who you last received from (true)
   "noSentMessage": "<red><bold>You haven't messaged anyone yet!",
   "noReceivedMessage": "<red><bold>No one has messaged you yet!"
 }
