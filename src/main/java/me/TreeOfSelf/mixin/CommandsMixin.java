@@ -1,9 +1,9 @@
 package me.TreeOfSelf.mixin;
 
-import com.mojang.brigadier.ParseResults;
 import me.TreeOfSelf.PandaReply;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseBox;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,9 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class CommandsMixin {
 
     @Inject(method = "performCommand", at = @At("HEAD"))
-    private void onPerformCommand(ParseResults<CommandSourceStack> parseResults, String string, CallbackInfo ci) {
-        CommandSourceStack source = parseResults.getContext().getSource();
-
+    private static void onPerformCommand(CommandSourceStack source, ParseBox.Result command, String string, CallbackInfo ci) {
         if (source.getEntity() instanceof ServerPlayer sender) {
             String cmd = string.trim().toLowerCase();
 

@@ -2,7 +2,7 @@ package me.TreeOfSelf;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -38,19 +38,19 @@ public class PandaReply implements ModInitializer {
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			dispatcher.register(Commands.literal("r")
-					.then(Commands.argument("message", StringArgumentType.greedyString())
+					.then(Commands.argument("message", StringArgument.greedyString())
 							.executes(this::executeReply)));
 
 			dispatcher.register(Commands.literal("reply")
-					.then(Commands.argument("message", StringArgumentType.greedyString())
+					.then(Commands.argument("message", StringArgument.greedyString())
 							.executes(this::executeReply)));
 
 			dispatcher.register(Commands.literal("l")
-					.then(Commands.argument("message", StringArgumentType.greedyString())
+					.then(Commands.argument("message", StringArgument.greedyString())
 							.executes(this::executeLast)));
 
 			dispatcher.register(Commands.literal("last")
-					.then(Commands.argument("message", StringArgumentType.greedyString())
+					.then(Commands.argument("message", StringArgument.greedyString())
 							.executes(this::executeLast)));
 		});
 
@@ -81,7 +81,7 @@ public class PandaReply implements ModInitializer {
 			return 0;
 		}
 
-		String message = StringArgumentType.getString(context, "message");
+		String message = StringArgument.getString(context, "message");
 		context.getSource().getServer().getCommands().performPrefixedCommand(
 				context.getSource(), "msg " + targetPlayer + " " + message
 		);
